@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import Container from "./Container";
 import Logo from "./Logo";
 import Button from "../ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 
 const linkClass = ({ isActive }) =>
   `text-sm font-medium transition-colors ${
@@ -10,7 +11,16 @@ const linkClass = ({ isActive }) =>
   }`;
 
 export default function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+
+  async function handleLogout() {
+    await logout();
+    setOpen(false);
+    navigate("/");
+  }
+
   const close = () => setOpen(false);
 
   return (
@@ -26,12 +36,23 @@ export default function Navbar() {
           <NavLink to="/terms" className={linkClass}>
             Terms
           </NavLink>
-          <div className="flex items-center gap-3">
-            <Button to="/login" variant="ghost">
-              Log in
+          {user && (
+            <NavLink to="/dashboard" className={linkClass}>
+              Dashboard
+            </NavLink>
+          )}
+          {user ? (
+            <Button variant="outline" onClick={handleLogout}>
+              Log out
             </Button>
-            <Button to="/register">Get started</Button>
-          </div>
+          ) : (
+            <div className="flex items-center gap-3">
+              <Button to="/login" variant="ghost">
+                Log in
+              </Button>
+              <Button to="/register">Get started</Button>
+            </div>
+          )}
         </nav>
 
         {/* Mobile menu button */}
@@ -55,12 +76,25 @@ export default function Navbar() {
             <NavLink to="/terms" className={linkClass} onClick={close}>
               Terms
             </NavLink>
-            <Button to="/login" variant="outline" onClick={close}>
-              Log in
-            </Button>
-            <Button to="/register" onClick={close}>
-              Get started
-            </Button>
+            {user ? (
+              <>
+                <NavLink to="/dashboard" className={linkClass} onClick={close}>
+                  Dashboard
+                </NavLink>
+                <Button variant="outline" onClick={handleLogout}>
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button to="/login" variant="outline" onClick={close}>
+                  Log in
+                </Button>
+                <Button to="/register" onClick={close}>
+                  Get started
+                </Button>
+              </>
+            )}
           </Container>
         </nav>
       )}

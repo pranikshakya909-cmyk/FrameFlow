@@ -1,5 +1,6 @@
 import Container from "../layout/Container";
 import Button from "../ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 
 const frames = [
   {
@@ -56,6 +57,8 @@ function FilmStrip() {
 }
 
 export default function Hero() {
+  const { user } = useAuth();
+
   return (
     <section className="relative overflow-hidden">
       <Container className="grid items-center gap-14 py-16 sm:py-24 lg:grid-cols-2">
@@ -71,10 +74,16 @@ export default function Hero() {
             thinking behind the shot, and learn from each other.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Button to="/register">Create your account</Button>
-            <Button to="/login" variant="outline">
-              Log in
-            </Button>
+            {user ? (
+              <Button to="/dashboard">Go to your dashboard</Button>
+            ) : (
+              <>
+                <Button to="/register">Create your account</Button>
+                <Button to="/login" variant="outline">
+                  Log in
+                </Button>
+              </>
+            )}
           </div>
         </div>
         <FilmStrip />

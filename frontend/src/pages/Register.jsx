@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
 import Alert from "../components/ui/Alert";
+import { useAuth } from "../hooks/useAuth";
 import { validateRegister } from "../utils/validators";
 
 export default function Register() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -16,24 +20,34 @@ export default function Register() {
     acceptTerms: false,
   });
   const [errors, setErrors] = useState({});
-  const [info, setInfo] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(e) {
     const { name, type, value, checked } = e.target;
     setForm({ ...form, [name]: type === "checkbox" ? checked : value });
   }
 
-  // Sprint 2: static page. We only validate here; the backend call is added in Sprint 3.
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    setInfo("");
+    setServerError("");
 
     const nextErrors = validateRegister(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    console.log("Register form is valid:", { name: form.name.trim(), email: form.email.trim() });
-    setInfo("Looks good! Connecting to the backend comes in Sprint 3.");
+    setSubmitting(true);
+    try {
+      await register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      });
+      navigate("/login", { state: { registered: true, email: form.email.trim() } });
+    } catch (error) {
+      setServerError(error.message);
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -50,7 +64,7 @@ export default function Register() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        {info && <Alert type="success">{info}</Alert>}
+        {serverError && <Alert type="error">{serverError}</Alert>}
         <Input
           id="name"
           name="name"
@@ -112,8 +126,8 @@ export default function Register() {
           {errors.acceptTerms && <p className="text-xs text-danger">{errors.acceptTerms}</p>}
         </div>
 
-        <Button type="submit" className="w-full">
-          Create account
+        <Button type="submit" className="w-full" disabled={submitting}>
+          {submitting ? "Creating account..." : "Create account"}
         </Button>
       </form>
     </AuthCard>

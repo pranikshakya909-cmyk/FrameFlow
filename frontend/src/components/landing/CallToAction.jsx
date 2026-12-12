@@ -1,7 +1,10 @@
 import Container from "../layout/Container";
 import Button from "../ui/Button";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function CallToAction() {
+  const { user } = useAuth();
+
   return (
     <section className="pb-16 sm:pb-24">
       <Container>
@@ -13,7 +16,11 @@ export default function CallToAction() {
             Join Frameflow and start a conversation about the pictures you love.
           </p>
           <div className="mt-8 flex justify-center">
-            <Button to="/register">Create a free account</Button>
+            {user ? (
+              <Button to="/dashboard">Open your dashboard</Button>
+            ) : (
+              <Button to="/register">Create a free account</Button>
+            )}
           </div>
         </div>
       </Container>
