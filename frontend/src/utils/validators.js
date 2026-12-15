@@ -40,3 +40,17 @@ export function validateRegister({ name, email, password, confirmPassword, accep
   }
   return errors;
 }
+
+export const CATEGORIES = ["photography", "film", "other"];
+
+// Same rules as the backend so people see errors before the request is sent.
+export function validatePost({ title, caption, imageUrl }) {
+  const errors = {};
+  if (title.trim().length < 3) errors.title = "Title must be at least 3 characters";
+  else if (title.trim().length > 120) errors.title = "Title must be at most 120 characters";
+  if (caption.length > 1000) errors.caption = "Caption must be at most 1000 characters";
+  if (imageUrl.trim() && !/^https?:\/\/\S+$/i.test(imageUrl.trim())) {
+    errors.imageUrl = "Image link must start with http:// or https://";
+  }
+  return errors;
+}

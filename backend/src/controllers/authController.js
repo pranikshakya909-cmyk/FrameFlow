@@ -25,7 +25,9 @@ export async function register(req, res) {
   res.status(201).json({ message: "Registered successfully", user });
 }
 
-export async function login(req, res) {
+// Shared by the user login and the admin login.
+// `isAllowed` decides which roles may use this login page.
+async function loginWithRole(req, res, isAllowed, wrongPortalMessage) {
   const error = validateLogin(req.body);
   if (error) {
     throw new AppError(error, 400);
@@ -38,6 +40,10 @@ export async function login(req, res) {
   if (!user || !passwordMatches) {
     throw new AppError("Invalid email or password", 401);
   }
+  // Only said after the password is correct, so strangers cannot probe for admin emails.
+  if (!isAllowed(user.role)) {
+    throw new AppError(wrongPortalMessage, 403);
+  }
   const token = signToken(user.id);
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({
@@ -49,6 +55,26 @@ export async function login(req, res) {
       role: user.role,
     },
   });
+}
+
+// Normal users (student, teacher)
+export function login(req, res) {
+  return loginWithRole(
+    req,
+    res,
+    (role) => role !== "admin",
+    "Admin accounts must use the admin login page",
+  );
+}
+
+// Admins only
+export function adminLogin(req, res) {
+  return loginWithRole(
+    req,
+    res,
+    (role) => role === "admin",
+    "This account is not an admin. Use the normal login page",
+  );
 }
 
 export async function me(req, res) {

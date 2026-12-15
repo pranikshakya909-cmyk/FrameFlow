@@ -1,7 +1,8 @@
 import { COOKIE_NAME, verifyToken } from "../utils/token.js";
 import { AppError } from "../utils/AppError.js";
+import { findById } from "../models/userModel.js";
 
-export function protect(req, res, next) {
+export async function protect(req, res, next) {
   const token = req.cookies?.[COOKIE_NAME];
 
   if (!token) {
@@ -15,6 +16,13 @@ export function protect(req, res, next) {
     throw new AppError("Invalid or expired token", 401);
   }
 
-  req.userId = decoded.id;
+  // Load the user so later middleware (RBAC) knows the current role.
+  const user = await findById(decoded.id);
+  if (!user) {
+    throw new AppError("User no longer exists", 401);
+  }
+
+  req.userId = user.id;
+  req.user = user;
   next();
 }

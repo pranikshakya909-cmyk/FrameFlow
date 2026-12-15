@@ -37,9 +37,19 @@ export default function Navbar() {
             Terms
           </NavLink>
           {user && (
-            <NavLink to="/dashboard" className={linkClass}>
-              Dashboard
-            </NavLink>
+            <>
+              <NavLink to="/posts" className={linkClass}>
+                Frames
+              </NavLink>
+              <NavLink to="/dashboard" className={linkClass}>
+                Dashboard
+              </NavLink>
+              {user.role === "admin" && (
+                <NavLink to="/admin/users" className={linkClass}>
+                  Users
+                </NavLink>
+              )}
+            </>
           )}
           {user ? (
             <Button variant="outline" onClick={handleLogout}>
@@ -78,9 +88,17 @@ export default function Navbar() {
             </NavLink>
             {user ? (
               <>
+                <NavLink to="/posts" className={linkClass} onClick={close}>
+                  Frames
+                </NavLink>
                 <NavLink to="/dashboard" className={linkClass} onClick={close}>
                   Dashboard
                 </NavLink>
+                {user.role === "admin" && (
+                  <NavLink to="/admin/users" className={linkClass} onClick={close}>
+                    Users
+                  </NavLink>
+                )}
                 <Button variant="outline" onClick={handleLogout}>
                   Log out
                 </Button>

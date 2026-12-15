@@ -35,3 +35,37 @@ export function validateLogin(body) {
   }
   return null;
 }
+
+const CATEGORIES = ["photography", "film", "other"];
+
+// Returns { error } or { value } with trimmed, safe values.
+export function validatePost(body) {
+  const { title, caption = "", imageUrl = "", category = "photography" } = body ?? {};
+  if (typeof title !== "string" || title.trim().length < 3) {
+    return { error: "Title must be at least 3 characters" };
+  }
+  if (title.trim().length > 120) {
+    return { error: "Title must be at most 120 characters" };
+  }
+  if (typeof caption !== "string" || caption.length > 1000) {
+    return { error: "Caption must be at most 1000 characters" };
+  }
+  if (typeof imageUrl !== "string" || imageUrl.length > 500) {
+    return { error: "Image link is too long" };
+  }
+  if (imageUrl.trim() && !/^https?:\/\/\S+$/i.test(imageUrl.trim())) {
+    return { error: "Image link must start with http:// or https://" };
+  }
+  if (!CATEGORIES.includes(category)) {
+    return { error: "Category must be photography, film or other" };
+  }
+  return {
+    value: {
+      title: title.trim(),
+      caption: caption.trim(),
+      imageUrl: imageUrl.trim(),
+      category,
+    },
+  };
+}
+
