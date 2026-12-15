@@ -2,6 +2,8 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import { initDb } from './src/config/initDb.js';
 import authRoutes from './src/routes/authRoutes.js'
+import postRoutes from './src/routes/postRoutes.js';
+import userRoutes from './src/routes/userRoutes.js';
 // import studentRoutes from './src/routes/studentRoutes.js';
 import { notFound } from './src/middleware/notFound.js';
 import { errorHandler } from './src/middleware/errorHandler.js';
@@ -17,6 +19,8 @@ app.use ((req,res,next)=>{
 });
 
 app.use('/api/auth',authRoutes)
+app.use('/api/posts',postRoutes)
+app.use('/api/users',userRoutes)
 
 app.get("/",(req,res)=>{
     res.send ("Hello coder, i am from backend")

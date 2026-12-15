@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-export const COOKIE_NAME = "token";
+export const COOKIE_NAME = "frameflow_token";
 const baseOptions = {
   httpOnly: true,
   sameSite: "lax",

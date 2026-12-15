@@ -48,10 +48,18 @@ export default function Login() {
       subtitle="Log in to your Frameflow account"
       footer={
         <>
-          New here?{" "}
-          <Link to="/register" className="font-semibold text-gold-400 hover:underline">
-            Create an account
-          </Link>
+          <p>
+            New here?{" "}
+            <Link to="/register" className="font-semibold text-gold-400 hover:underline">
+              Create an account
+            </Link>
+          </p>
+          <p className="mt-2">
+            Are you an admin?{" "}
+            <Link to="/admin/login" className="font-semibold text-gold-400 hover:underline">
+              Admin login
+            </Link>
+          </p>
         </>
       }
     >

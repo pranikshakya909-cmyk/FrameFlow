@@ -9,7 +9,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "make-admin": "node src/script/makeAdmin.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

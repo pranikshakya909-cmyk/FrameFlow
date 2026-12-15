@@ -41,6 +41,20 @@ export const api = {
     request("/auth/register", { method: "POST", body: { name, email, password } }),
   login: ({ email, password }) =>
     request("/auth/login", { method: "POST", body: { email, password } }),
+  adminLogin: ({ email, password }) =>
+    request("/auth/admin/login", { method: "POST", body: { email, password } }),
   logout: () => request("/auth/logout", { method: "POST" }),
   me: () => request("/auth/me"),
+
+  // Posts (frames): CRUD
+  listPosts: () => request("/posts"),
+  getPost: (id) => request(`/posts/${id}`),
+  createPost: (post) => request("/posts", { method: "POST", body: post }),
+  updatePost: (id, post) => request(`/posts/${id}`, { method: "PUT", body: post }),
+  deletePost: (id) => request(`/posts/${id}`, { method: "DELETE" }),
+
+  // Admin only
+  listUsers: () => request("/users"),
+  removeUser: (id) => request(`/users/${id}`, { method: "DELETE" }),
+  changeUserRole: (id, role) => request(`/users/${id}/role`, { method: "PATCH", body: { role } }),
 };
