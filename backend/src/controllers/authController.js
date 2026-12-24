@@ -8,12 +8,19 @@ import {
   clearCookieOptions,
 } from "../utils/token.js";
 import { createUser, findByEmail, findById } from "../models/userModel.js";
+import { assertImage, deleteUpload, saveImage } from "../utils/files.js";
 
+// Sent as multipart/form-data: name, email, password and the file field `avatar`.
+// A profile picture is required for every new account.
 export async function register(req, res) {
   const error = validateRegister(req.body);
   if (error) {
     throw new AppError(error, 400);
   }
+  if (!req.file) {
+    throw new AppError("Profile picture is required", 400);
+  }
+  assertImage(req.file);
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
   const existing = await findByEmail(email);
@@ -21,8 +28,14 @@ export async function register(req, res) {
     throw new AppError("Email already registered", 409);
   }
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash);
-  res.status(201).json({ message: "Registered successfully", user });
+  const avatarUrl = await saveImage(req.file, "avatars");
+  try {
+    const user = await createUser(name, email, passwordHash, avatarUrl);
+    res.status(201).json({ message: "Registered successfully", user });
+  } catch (err) {
+    await deleteUpload(avatarUrl); // do not leave the picture behind if saving the user failed
+    throw err;
+  }
 }
 
 // Shared by the user login and the admin login.
@@ -53,6 +66,7 @@ async function loginWithRole(req, res, isAllowed, wrongPortalMessage) {
       name: user.name,
       email: user.email,
       role: user.role,
+      avatar_url: user.avatar_url,
     },
   });
 }
