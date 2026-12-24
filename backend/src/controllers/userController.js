@@ -1,6 +1,7 @@
 import { AppError } from "../utils/AppError.js";
 import { ROLES } from "../middleware/roleMiddleware.js";
-import { deleteUserById, findAllUsers, updateUserRole } from "../models/userAdminModel.js";
+import { deleteUserById, findAllUsers, findUserFiles, updateUserRole } from "../models/userAdminModel.js";
+import { deleteUpload } from "../utils/files.js";
 
 export async function listUsers(req, res) {
   const users = await findAllUsers();
@@ -34,9 +35,11 @@ export async function removeUser(req, res) {
   if (id === req.user.id) {
     throw new AppError("You cannot remove your own account", 400);
   }
+  const files = await findUserFiles(id); // avatar and frame images
   const deleted = await deleteUserById(id);
   if (!deleted) {
     throw new AppError("User not found", 404);
   }
+  await Promise.all(files.map(deleteUpload));
   res.json({ message: "User removed" });
 }
