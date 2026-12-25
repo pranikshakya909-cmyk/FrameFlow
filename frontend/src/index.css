@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
-/* Frameflow design tokens: warm dark "darkroom" colours with a gold accent. */
+/*
+  Frameflow design tokens: a darkroom contact sheet.
+  Warm photo paper, black ink, and a red safelight as the only loud colour.
+*/
 @theme {
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Syne Variable", "Arial Black", sans-serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "Cascadia Mono", monospace;
 
-  --color-ink-950: #0e0d0c;
-  --color-ink-900: #151311;
-  --color-ink-800: #1e1b18;
-  --color-ink-700: #2a2622;
-  --color-ink-600: #3a342e;
-  --color-ink-400: #8a8178;
-
-  --color-paper-100: #f4efe8;
-  --color-paper-300: #cfc7bb;
-
-  --color-gold-400: #f2a93b;
-  --color-gold-500: #e8922a;
-
-  --color-danger: #ef7a70;
-  --color-success: #7cc99a;
+  --color-paper: #ede6d6;
+  --color-paper-2: #e3dac6;
+  --color-paper-3: #d2c7ad;
+  --color-ink: #16130f;
+  --color-ink-2: #3b352c;
+  --color-mute: #6a6252;
+  --color-safe: #c7311a;
+  --color-safe-deep: #9e2512;
+  --color-tape: #f0c23b;
+  --color-film: #1b1713;
+  --color-ok: #2b6342;
+  --color-bad: #a3231a;
 }
 
 @layer base {
@@ -29,9 +30,11 @@
 
   body {
     margin: 0;
-    background-color: var(--color-ink-950);
-    color: var(--color-paper-100);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -39,11 +42,103 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold-400);
+    outline: 3px solid var(--color-safe);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-tape);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page width: fluid padding, grows to very wide screens instead of a narrow box. */
+  .shell {
+    width: 100%;
+    max-width: 2400px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3.6vw, 4.5rem);
+  }
+
+  /* Small mono caption, like the printed edge of a negative. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+
+  /* Film perforations along the top and bottom edge of a block. */
+  .perf {
+    background-image: radial-gradient(circle at center, var(--color-paper) 0 3px, transparent 3.5px);
+    background-size: 22px 14px;
+    background-repeat: repeat-x;
+    background-position: 8px center;
+    height: 14px;
+  }
+
+  /* Crop marks around a picture. */
+  .crop {
+    position: relative;
+  }
+  .crop::before,
+  .crop::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .crop::before {
+    top: -7px;
+    left: -7px;
+    border-top: 2px solid var(--color-ink);
+    border-left: 2px solid var(--color-ink);
+  }
+  .crop::after {
+    bottom: -7px;
+    right: -7px;
+    border-bottom: 2px solid var(--color-ink);
+    border-right: 2px solid var(--color-ink);
+  }
+
+  /* Paper texture on big blocks */
+  .grain {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 38s linear infinite;
   }
 }
