@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import Container from "../layout/Container";
 import Button from "../ui/Button";
+import Shell from "../layout/Shell";
 
 // Use inside <ProtectedRoute>. Only the listed roles can see the nested pages.
 export default function RoleRoute({ allowedRoles }) {
@@ -9,16 +9,16 @@ export default function RoleRoute({ allowedRoles }) {
 
   if (!allowedRoles.includes(user.role)) {
     return (
-      <Container className="py-24 text-center">
-        <p className="text-sm font-medium tracking-wide text-danger uppercase">403 Forbidden</p>
-        <h1 className="mt-3 text-4xl font-semibold text-paper-100">Access denied</h1>
-        <p className="mt-3 text-paper-300">
+      <Shell className="py-24">
+        <p className="label text-bad!">Error 403 · Forbidden</p>
+        <h1 className="mt-3 text-[clamp(3rem,9vw,8rem)]">Access denied</h1>
+        <p className="mt-4 max-w-xl text-lg text-ink-2">
           Your role ({user.role}) is not allowed to open this page.
         </p>
-        <div className="mt-8 flex justify-center">
-          <Button to="/dashboard">Back to dashboard</Button>
+        <div className="mt-8">
+          <Button to="/dashboard">Back to your studio</Button>
         </div>
-      </Container>
+      </Shell>
     );
   }
   return <Outlet />;

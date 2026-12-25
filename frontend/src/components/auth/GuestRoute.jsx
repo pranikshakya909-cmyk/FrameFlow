@@ -3,7 +3,7 @@ import { useAuth } from "../../hooks/useAuth";
 import Spinner from "../ui/Spinner";
 
 // Wraps login and register. People who are already logged in are sent on:
-// admins to the users page, everyone else to the dashboard.
+// admins to the users page, everyone else to the studio.
 export default function GuestRoute() {
   const { user, loading } = useAuth();
 
