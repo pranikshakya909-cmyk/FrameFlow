@@ -28,8 +28,8 @@ export default function Steps() {
         </div>
         <ol className="divide-y-2 divide-ink border-b-2 border-ink">
           {steps.map((step) => (
-            <li key={step.n} className="grid items-baseline gap-x-10 gap-y-2 py-8 md:grid-cols-[10rem_1fr_1.2fr]">
-              <span className="font-display text-[clamp(3.5rem,8vw,7rem)] leading-none font-extrabold text-safe">{step.n}</span>
+            <li key={step.n} className="grid items-baseline gap-x-10 gap-y-2 py-8 md:grid-cols-[minmax(12rem,auto)_1fr_1.2fr]">
+              <span className="font-display text-[clamp(3.5rem,6.5vw,6rem)] leading-none font-extrabold text-safe">{step.n}</span>
               <h3 className="text-3xl sm:text-4xl">{step.title}</h3>
               <p className="max-w-xl text-lg text-ink-2">{step.text}</p>
             </li>
