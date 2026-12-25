@@ -1,33 +1,46 @@
 import { Link } from "react-router-dom";
-import Container from "./Container";
-import Logo from "./Logo";
+import { useAuth } from "../../hooks/useAuth";
+import Shell from "./Shell";
+import Wordmark from "./Wordmark";
 
 export default function Footer() {
+  const { user } = useAuth();
   return (
-    <footer className="border-t border-ink-700 bg-ink-900">
-      <Container className="flex flex-col items-start justify-between gap-6 py-10 sm:flex-row sm:items-center">
-        <div className="flex flex-col gap-2">
-          <Logo />
-          <p className="text-sm text-ink-400">Share the frame. Start the conversation.</p>
+    <footer className="mt-24 bg-film text-paper">
+      <div className="perf bg-film" style={{ backgroundImage: "radial-gradient(circle at center, #ede6d6 0 3px, transparent 3.5px)" }} />
+      <Shell className="grid gap-10 py-14 md:grid-cols-[2fr_1fr_1fr]">
+        <div>
+          <Wordmark light />
+          <p className="mt-5 max-w-md font-display text-3xl leading-tight font-bold sm:text-4xl">
+            Create. Organise. Showcase.
+            <br />
+            Start the conversation.
+          </p>
         </div>
-        <nav className="flex flex-wrap gap-6 text-sm text-paper-300">
-          <Link to="/" className="hover:text-gold-400">
-            Home
-          </Link>
-          <Link to="/login" className="hover:text-gold-400">
-            Log in
-          </Link>
-          <Link to="/register" className="hover:text-gold-400">
-            Register
-          </Link>
-          <Link to="/terms" className="hover:text-gold-400">
-            Terms and Conditions
-          </Link>
+        <nav aria-label="Footer" className="flex flex-col gap-2.5">
+          <p className="label text-paper-3!">Explore</p>
+          <Link to="/" className="hover:text-tape">Home</Link>
+          {user ? (
+            <>
+              <Link to="/portfolio" className="hover:text-tape">Portfolio</Link>
+              <Link to="/challenges" className="hover:text-tape">Challenges</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="hover:text-tape">Log in</Link>
+              <Link to="/register" className="hover:text-tape">Join</Link>
+            </>
+          )}
         </nav>
-      </Container>
-      <div className="border-t border-ink-700 py-4 text-center text-xs text-ink-400">
-        © {new Date().getFullYear()} Frameflow. A web development course project.
-      </div>
+        <nav aria-label="Legal" className="flex flex-col gap-2.5">
+          <p className="label text-paper-3!">House rules</p>
+          <Link to="/terms" className="hover:text-tape">Terms and Conditions</Link>
+          <Link to="/admin/login" className="hover:text-tape">Admin login</Link>
+        </nav>
+      </Shell>
+      <Shell className="border-t border-paper/20 py-5">
+        <p className="label text-paper-3!">© 2026 Frameflow · a web development course project</p>
+      </Shell>
     </footer>
   );
 }
