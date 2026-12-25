@@ -1,25 +1,33 @@
-import { useNavigate } from "react-router-dom";
-import Container from "../components/layout/Container";
-import Card from "../components/ui/Card";
-import PostForm from "../components/posts/PostForm";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import FrameForm from "../components/posts/FrameForm";
+import PageHeader from "../components/ui/PageHeader";
+import Shell from "../components/layout/Shell";
 import { api } from "../api/client";
 
-// CREATE
+// CREATE: upload a picture from your computer
 export default function PostCreate() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
 
-  async function handleSubmit(post) {
-    await api.createPost(post);
-    navigate("/posts");
+  async function handleSubmit(body) {
+    const res = await api.createPost(body);
+    navigate(`/posts/${res.post.id}`);
   }
 
   return (
-    <Container className="max-w-xl py-12 sm:py-16">
-      <h1 className="text-3xl font-semibold text-paper-100">Share a frame</h1>
-      <p className="mt-2 mb-6 text-paper-300">Add a photo or film to the community.</p>
-      <Card>
-        <PostForm submitLabel="Publish" onSubmit={handleSubmit} onCancel={() => navigate("/posts")} />
-      </Card>
-    </Container>
+    <Shell className="py-12 sm:py-16">
+      <PageHeader kicker="New upload" title="Add to portfolio">
+        Upload a picture or a video from your computer, choose who can see it and add it to a project.
+      </PageHeader>
+      <div className="mt-10">
+        <FrameForm
+          defaultChallenge={params.get("challenge") ?? ""}
+          defaultProject={params.get("project") ?? ""}
+          submitLabel="Publish"
+          onSubmit={handleSubmit}
+          onCancel={() => navigate(-1)}
+        />
+      </div>
+    </Shell>
   );
 }
