@@ -6,22 +6,17 @@ export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // When the app opens, ask the backend "who am I?" using the login cookie.
+  // Ask the backend who we are when the app opens (the cookie decides).
   useEffect(() => {
-    let active = true;
     api
       .me()
-      .then((data) => active && setUser(data.user))
-      .catch(() => active && setUser(null))
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
+      .then((data) => setUser(data.user))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
   const login = useCallback(async (credentials) => {
     await api.login(credentials);
-    // /login only returns a few fields, /me also has created_at for the dashboard
     const data = await api.me();
     setUser(data.user);
     return data.user;
@@ -34,7 +29,8 @@ export default function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const register = useCallback((details) => api.register(details), []);
+  // Registering does not log the person in. They log in on the next page.
+  const register = useCallback((formData) => api.register(formData), []);
 
   const logout = useCallback(async () => {
     try {
@@ -45,7 +41,7 @@ export default function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, adminLogin, register, logout }),
+    () => ({ user, loading, login, adminLogin, register, logout, setUser }),
     [user, loading, login, adminLogin, register, logout],
   );
 
