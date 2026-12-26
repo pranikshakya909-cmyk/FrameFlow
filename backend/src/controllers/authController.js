@@ -8,12 +8,19 @@ import {
   clearCookieOptions,
 } from "../utils/token.js";
 import { createUser, findByEmail, findById } from "../models/userModel.js";
+import { assertImage, deleteUpload, saveImage } from "../utils/files.js";
 
+// Sent as multipart/form-data: name, email, password and the file field `avatar`.
+// A profile picture is required for every new account.
 export async function register(req, res) {
   const error = validateRegister(req.body);
   if (error) {
     throw new AppError(error, 400);
   }
+  if (!req.file) {
+    throw new AppError("Profile picture is required", 400);
+  }
+  assertImage(req.file);
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
   const existing = await findByEmail(email);
@@ -21,11 +28,19 @@ export async function register(req, res) {
     throw new AppError("Email already registered", 409);
   }
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash);
-  res.status(201).json({ message: "Registered successfully", user });
+  const avatarUrl = await saveImage(req.file, "avatars");
+  try {
+    const user = await createUser(name, email, passwordHash, avatarUrl);
+    res.status(201).json({ message: "Registered successfully", user });
+  } catch (err) {
+    await deleteUpload(avatarUrl); // do not leave the picture behind if saving the user failed
+    throw err;
+  }
 }
 
-export async function login(req, res) {
+// Shared by the user login and the admin login.
+// `isAllowed` decides which roles may use this login page.
+async function loginWithRole(req, res, isAllowed, wrongPortalMessage) {
   const error = validateLogin(req.body);
   if (error) {
     throw new AppError(error, 400);
@@ -38,6 +53,10 @@ export async function login(req, res) {
   if (!user || !passwordMatches) {
     throw new AppError("Invalid email or password", 401);
   }
+  // Only said after the password is correct, so strangers cannot probe for admin emails.
+  if (!isAllowed(user.role)) {
+    throw new AppError(wrongPortalMessage, 403);
+  }
   const token = signToken(user.id);
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({
@@ -47,8 +66,29 @@ export async function login(req, res) {
       name: user.name,
       email: user.email,
       role: user.role,
+      avatar_url: user.avatar_url,
     },
   });
+}
+
+// Normal users (student, teacher)
+export function login(req, res) {
+  return loginWithRole(
+    req,
+    res,
+    (role) => role !== "admin",
+    "Admin accounts must use the admin login page",
+  );
+}
+
+// Admins only
+export function adminLogin(req, res) {
+  return loginWithRole(
+    req,
+    res,
+    (role) => role === "admin",
+    "This account is not an admin. Use the normal login page",
+  );
 }
 
 export async function me(req, res) {

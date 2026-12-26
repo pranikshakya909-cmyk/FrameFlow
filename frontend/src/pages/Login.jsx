@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import AuthCard from "../components/auth/AuthCard";
+import { art } from "../assets/art";
+import AuthShell from "../components/auth/AuthShell";
+import Alert from "../components/ui/Alert";
+import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
-import Button from "../components/ui/Button";
-import Alert from "../components/ui/Alert";
 import { useAuth } from "../hooks/useAuth";
 import { validateLogin } from "../utils/validators";
 
@@ -27,7 +28,6 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault();
     setServerError("");
-
     const nextErrors = validateLogin(form);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -43,47 +43,34 @@ export default function Login() {
   }
 
   return (
-    <AuthCard
-      title="Welcome back"
-      subtitle="Log in to your Frameflow account"
+    <AuthShell
+      kicker="Creator and client login"
+      title="Welcome back."
+      subtitle="Log in to see your projects, feedback and portfolio."
+      art={art.dawnPeaks}
+      quote="The best light is the one you were already standing in."
       footer={
         <>
-          New here?{" "}
-          <Link to="/register" className="font-semibold text-gold-400 hover:underline">
-            Create an account
-          </Link>
+          <p>
+            New here?{" "}
+            <Link to="/register" className="font-bold underline hover:text-safe">Create an account</Link>
+          </p>
+          <p className="mt-2">
+            Are you an admin?{" "}
+            <Link to="/admin/login" className="font-bold underline hover:text-safe">Admin login</Link>
+          </p>
         </>
       }
     >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        {justRegistered && (
-          <Alert type="success">Account created. Log in to continue.</Alert>
-        )}
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+        {justRegistered && <Alert type="success">Account created. Log in to continue.</Alert>}
         {serverError && <Alert type="error">{serverError}</Alert>}
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          label="Email"
-          placeholder="you@example.com"
-          autoComplete="email"
-          value={form.email}
-          onChange={handleChange}
-          error={errors.email}
-        />
-        <PasswordInput
-          id="password"
-          name="password"
-          label="Password"
-          autoComplete="current-password"
-          value={form.password}
-          onChange={handleChange}
-          error={errors.password}
-        />
-        <Button type="submit" className="w-full" disabled={submitting}>
+        <Input id="email" name="email" type="email" label="Email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={handleChange} error={errors.email} />
+        <PasswordInput id="password" name="password" label="Password" autoComplete="current-password" value={form.password} onChange={handleChange} error={errors.password} />
+        <Button type="submit" variant="accent" className="w-full py-3.5!" disabled={submitting}>
           {submitting ? "Logging in..." : "Log in"}
         </Button>
       </form>
-    </AuthCard>
+    </AuthShell>
   );
 }

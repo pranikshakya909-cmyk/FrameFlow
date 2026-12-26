@@ -1,63 +1,93 @@
-import { useNavigate } from "react-router-dom";
-import Container from "../components/layout/Container";
-import Card from "../components/ui/Card";
+import { Link, useNavigate } from "react-router-dom";
+import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
+import Shell from "../components/layout/Shell";
+import { api } from "../api/client";
 import { useAuth } from "../hooks/useAuth";
+import { useFetch } from "../lib/useFetch";
+import { daysLeft, formatDateTime } from "../lib/format";
+import { ROLE_LABELS } from "../utils/roles";
 
-function formatDateTime(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown";
-  return date.toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" });
-}
-
-function Detail({ label, children }) {
-  return (
-    <Card>
-      <p className="text-xs font-medium tracking-wide text-ink-400 uppercase">{label}</p>
-      <div className="mt-2 text-lg font-semibold text-paper-100">{children}</div>
-    </Card>
-  );
-}
-
+// The studio: who you are, and quick numbers about your work.
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { data: mine } = useFetch(() => api.listPosts({ userId: user.id }), `mine-${user.id}`);
+  const { data: projectData } = useFetch(() => api.listProjects(), "projects");
+  const { data: dueData } = useFetch(() => api.listDeadlines(), "deadlines");
+  const { data: challenges } = useFetch(() => api.listChallenges(), "challenges");
 
   async function handleLogout() {
     await logout();
-    navigate("/", { replace: true });
+    navigate("/");
   }
 
-  const firstName = user.name.split(" ")[0];
+  const rows = [
+    ["Name", user.name],
+    ["Role", ROLE_LABELS[user.role] ?? user.role],
+    ["Member since", formatDateTime(user.created_at)],
+    ["Email", user.email],
+    ["Member number", `#${user.id}`],
+  ];
+  const projects = projectData?.projects;
+  const myPosts = mine?.posts;
+  const stats = [
+    ["Active projects", projects ? projects.filter((p) => p.status !== "approved").length : "…"],
+    ["Awaiting review", projects ? projects.filter((p) => p.status === "in_review").length : "…"],
+    ["Portfolio views", myPosts ? myPosts.reduce((sum, p) => sum + p.views, 0) : "…"],
+    ["Uploads", myPosts ? myPosts.length : "…"],
+    ["Open challenges", challenges ? challenges.challenges.filter((c) => !c.deadline || new Date(`${c.deadline}T23:59:59`) >= new Date()).length : "…"],
+  ];
+  const due = (dueData?.deadlines ?? []).slice(0, 5);
 
   return (
-    <Container className="py-12 sm:py-16">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <Shell className="py-12 sm:py-16">
+      <div className="grid gap-10 border-b-2 border-ink pb-10 md:grid-cols-[auto_1fr] md:items-end">
+        <Avatar src={user.avatar_url} name={user.name} size="xl" />
         <div>
-          <p className="text-sm font-medium tracking-wide text-gold-400 uppercase">Dashboard</p>
-          <h1 className="mt-2 text-4xl font-semibold text-paper-100">Welcome back, {firstName}</h1>
-          <p className="mt-2 text-paper-300">Here are the details of your Frameflow account.</p>
+          <p className="label mb-3 text-safe-deep!">Your studio</p>
+          <h1 className="text-[clamp(2.6rem,7vw,6rem)]">Hello, {user.name.split(" ")[0]}.</h1>
+          {user.bio && <p className="mt-4 max-w-2xl text-lg text-ink-2">{user.bio}</p>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button to="/posts/new" variant="accent">Upload work</Button>
+            {user.role !== "teacher" && <Button to="/projects/new" variant="outline">New project</Button>}
+            <Button to="/profile" variant="outline">Edit profile</Button>
+            {user.role === "admin" && <Button to="/admin/users" variant="outline">Manage users</Button>}
+            <Button variant="outline" onClick={handleLogout}>Log out</Button>
+          </div>
         </div>
-        <Button variant="outline" onClick={handleLogout}>
-          Log out
-        </Button>
       </div>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <Detail label="Name">{user.name}</Detail>
-        <Detail label="Role">
-          <span className="inline-block rounded-full bg-gold-400/15 px-3 py-1 text-sm font-semibold text-gold-400 capitalize">
-            {user.role}
-          </span>
-        </Detail>
-        <Detail label="Member since">
-          <span className="text-base">{formatDateTime(user.created_at)}</span>
-        </Detail>
-        <Detail label="Email">
-          <span className="text-base break-all">{user.email}</span>
-        </Detail>
-        <Detail label="User ID">#{user.id}</Detail>
+      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <dl className="divide-y-2 divide-ink border-y-2 border-ink">
+          {rows.map(([term, value]) => (
+            <div key={term} className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:items-baseline">
+              <dt className="label">{term}</dt>
+              <dd className="font-display text-2xl font-bold break-all">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="grid grid-cols-2 gap-4 self-start sm:grid-cols-3">
+          {stats.map(([term, value]) => (
+            <div key={term} className="border-2 border-ink bg-paper-2 p-5">
+              <p className="font-display text-6xl leading-none font-extrabold text-safe">{value}</p>
+              <p className="label mt-3">{term}</p>
+            </div>
+          ))}
+          <div className="col-span-full border-2 border-ink p-5">
+            <p className="label mb-3">Due soon</p>
+            <ul className="divide-y divide-ink/30">
+              {due.map((d) => (
+                <li key={`${d.kind}-${d.id}`} className="flex items-baseline justify-between gap-4 py-2">
+                  <Link to={`/projects/${d.project_id}`} className="font-semibold hover:text-safe">{d.title}</Link>
+                  <span className={`label shrink-0 ${daysLeft(d.due) < 0 ? "text-bad!" : ""}`}>{d.due}</span>
+                </li>
+              ))}
+            </ul>
+            {dueData && due.length === 0 && <p className="text-ink-2">Nothing due. Add deadlines to your projects and tasks.</p>}
+          </div>
+        </div>
       </div>
-    </Container>
+    </Shell>
   );
 }

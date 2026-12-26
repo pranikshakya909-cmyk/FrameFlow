@@ -1,7 +1,9 @@
-export default function Spinner() {
+// A loading "frame counter" that blinks.
+export default function Spinner({ label = "Developing" }) {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading">
-      <div className="h-9 w-9 animate-spin rounded-full border-2 border-ink-600 border-t-gold-400" />
+    <div role="status" className="flex items-center justify-center gap-3 py-24">
+      <span className="h-3 w-3 animate-pulse bg-safe" />
+      <span className="label">{label}...</span>
     </div>
   );
 }
